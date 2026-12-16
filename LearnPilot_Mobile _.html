@@ -1,0 +1,783 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=5, viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#7c5cff">
+<title>LearnPilot – Mobile AI Learning Platform</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700;800&family=DM+Sans:wght@400;500;600&display=swap">
+<style>
+:root{
+  --bg:#f7f9fc;--surface:#fff;--ink:#24324a;--muted:#64748b;--line:#dce4ef;
+  --accent:#7c5cff;--accent-ink:#fff;--teal:#159a9c;--warn:#c77700;
+  --head:'Bricolage Grotesque','Trebuchet MS',system-ui,sans-serif;
+  --body:'DM Sans',system-ui,-apple-system,sans-serif;
+  --safe-top:env(safe-area-inset-top,0px);
+  --safe-bot:env(safe-area-inset-bottom,0px);
+  --nav-h:64px;
+}
+@media(prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#10152a;--surface:#1a2140;--ink:#eef1fb;--muted:#a3adcf;--line:#2c3562;
+    --accent:#ff5a82;--teal:#35c4c6;--warn:#f0a63a;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#10152a;--surface:#1a2140;--ink:#eef1fb;--muted:#a3adcf;--line:#2c3562;
+  --accent:#ff5a82;--teal:#35c4c6;--warn:#f0a63a;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{scroll-padding-top:var(--safe-top);-webkit-text-size-adjust:100%}
+body{
+  margin:0;background:var(--bg);color:var(--ink);
+  font:16px/1.5 var(--body);min-height:100vh;min-height:100dvh;
+  padding-top:var(--safe-top);
+  overflow-x:hidden;
+}
+h1,h2,h3{font-family:var(--head);margin:0;line-height:1.15}
+button,input,select,textarea{font:inherit;color:inherit;touch-action:manipulation}
+:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+
+/* Touch-friendly Buttons & Form Controls (16px prevents iOS auto-zoom) */
+.btn{
+  border:0;border-radius:12px;padding:.75rem 1.15rem;min-height:46px;
+  background:var(--accent);color:var(--accent-ink);font-weight:600;
+  cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:.4rem;
+  transition:transform .1s,filter .15s;
+}
+.btn:active{transform:scale(.98)}
+.btn:hover{filter:brightness(1.06)}
+.btn.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+.btn.sm{padding:.5rem .9rem;font-size:.9rem;min-height:40px;border-radius:10px}
+.btn:disabled{opacity:.55;cursor:not-allowed;transform:none}
+
+input,select,textarea{
+  width:100%;padding:.75rem .9rem;min-height:48px;font-size:16px;
+  border:1.5px solid #cbd5e1;border-radius:12px;
+  background:#fff!important;color:#111827!important;
+}
+textarea{min-height:110px;resize:vertical}
+input::placeholder,textarea::placeholder{color:#6b7280;opacity:1}
+label{display:block;font-weight:600;font-size:.9rem;margin:.85rem 0 .35rem}
+.hidden{display:none!important}
+
+/* Auth Screen */
+.auth{display:grid;grid-template-columns:1.1fr 1fr;min-height:100vh;min-height:100dvh}
+.auth-art{
+  background:radial-gradient(circle at 15% 15%,#3c246e 0%,#171c3b 42%,#101426 100%);
+  color:#fff;padding:2.5rem;display:flex;flex-direction:column;justify-content:space-between;gap:1.5rem;
+}
+.auth-art h1{font-size:clamp(2rem,4.5vw,3.6rem);font-weight:800;max-width:12ch}
+.auth-art p{max-width:34ch;color:#c5cce6;margin:.6rem 0 0}
+.stub{
+  background:linear-gradient(135deg,#ff5577,#875bff 70%,#13a6a6);
+  border:1px solid rgba(255,255,255,.25);border-radius:14px;padding:1.1rem 1.3rem;
+  max-width:300px;transform:rotate(-2deg);box-shadow:0 8px 24px rgba(0,0,0,.3);
+}
+.stub b{font:700 1.2rem var(--head);display:block}.stub span{font-size:.85rem;opacity:.92}
+.auth-form,.onb{display:flex;align-items:center;justify-content:center;padding:1.5rem}
+.auth-card{width:100%;max-width:400px}.auth-card h2{font-size:1.85rem;margin-bottom:.3rem}
+.sub{color:var(--muted);margin:0 0 1rem;font-size:.95rem}
+.auth-card .btn,.onb .btn.wide{width:100%;margin-top:1.25rem}
+.switch{margin-top:1.1rem;text-align:center;color:var(--muted);font-size:.95rem}
+.link-btn{border:0;background:none;color:var(--accent);cursor:pointer;font-weight:700;padding:.25rem;min-height:36px}
+.err{color:var(--accent);font-size:.9rem;min-height:1.3em;margin-top:.65rem;font-weight:500}
+.logo{
+  font:800 1.45rem var(--head);letter-spacing:-.035em;
+  background:linear-gradient(100deg,#ff5b6e 0%,#8b5cf6 48%,#0ea5a4 100%);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+}
+
+/* Onboarding */
+.onb{min-height:100vh;min-height:100dvh}.onb .card{width:100%;max-width:480px;margin:auto}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:0 .85rem}
+
+/* Top App Bar & Banner */
+header.top{
+  display:flex;align-items:center;justify-content:space-between;gap:.75rem;
+  padding:.75rem clamp(1rem,4vw,2.5rem);
+  background:var(--surface);border-bottom:1px solid var(--line);
+  position:sticky;top:0;z-index:10;
+}
+.who{display:flex;align-items:center;gap:.65rem;font-size:.92rem;color:var(--muted);font-weight:500}
+.top-banner{
+  overflow:hidden;white-space:nowrap;background:var(--surface);
+  border-bottom:1px solid var(--line);border-left:4px solid var(--accent);
+  color:var(--ink);padding:.45rem 0;font-weight:600;font-size:.86rem;
+}
+.marquee-text{display:inline-block;padding-left:100%;animation:mq 24s linear infinite}
+@keyframes mq{to{transform:translateX(-100%)}}
+
+/* Navigation Tabs (Desktop top pills -> Mobile fixed bottom thumb bar) */
+nav.tabs{
+  display:flex;gap:.4rem;padding:1rem clamp(1rem,4vw,2.5rem) 0;overflow-x:auto;
+  max-width:1200px;margin:0 auto;
+}
+nav.tabs button{
+  border:0;background:transparent;padding:.6rem 1rem;border-radius:999px;
+  font-weight:600;color:var(--muted);cursor:pointer;white-space:nowrap;
+  display:inline-flex;align-items:center;justify-content:center;gap:.35rem;position:relative;
+}
+nav.tabs button .ico{font-size:1.1rem;line-height:1}
+nav.tabs button[aria-selected="true"]{background:var(--ink);color:var(--bg)}
+.n{
+  background:var(--accent);color:#fff;border-radius:999px;
+  padding:.05rem .45rem;font-size:.72rem;font-weight:700;line-height:1.3;
+}
+
+/* Main Content */
+main{
+  padding:1.1rem clamp(1rem,4vw,2.5rem) calc(2.5rem + var(--safe-bot));
+  max-width:1200px;margin:0 auto;
+}
+main h2{font-size:1.55rem;margin-bottom:.25rem}
+.hint{color:var(--muted);margin:0 0 1.1rem;font-size:.94rem}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr));gap:1rem}
+.card{
+  background:var(--surface);border:1px solid var(--line);border-radius:16px;
+  overflow:hidden;box-shadow:0 6px 22px rgba(36,50,74,.06);
+}
+.card .band{
+  padding:1rem 1.1rem;color:#fff;min-height:68px;display:flex;align-items:flex-end;
+  font:700 1.2rem var(--head);background:linear-gradient(135deg,var(--accent),#a58cff);
+}
+.card .body{padding:1.1rem}
+.meta{color:var(--muted);font-size:.88rem}
+.big{font:700 1.9rem var(--head);margin:.15rem 0}
+.bar{height:10px;border-radius:99px;background:var(--line);overflow:hidden;margin:.6rem 0}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--accent),var(--teal));transition:width .4s}
+.chip{
+  display:inline-flex;align-items:center;font-size:.78rem;font-weight:600;
+  padding:.2rem .65rem;border-radius:999px;border:1.5px solid var(--line);
+  color:var(--muted);white-space:nowrap;flex-shrink:0;
+}
+.chip.ok{border-color:var(--teal);color:var(--teal)}
+
+/* Syllabus Topic List */
+.topics{list-style:none;margin:0;padding:0;display:grid;gap:.65rem}
+.topics li{
+  display:flex;align-items:center;gap:.85rem;background:var(--surface);
+  border:1px solid var(--line);border-radius:14px;padding:.9rem 1rem;
+  min-height:64px;cursor:pointer;transition:border-color .15s,transform .1s;
+}
+.topics li:active{transform:scale(.99)}
+.topics li:hover,.topics li:focus-visible{border-color:var(--accent)}
+.topics .num{font:700 1.1rem var(--head);color:var(--accent);min-width:1.4rem;text-align:center}
+.topics .t{flex:1;min-width:0}
+.topics b{display:block;margin-bottom:.15rem}
+.topics .t .meta{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+
+/* Inbox & Quiz List Items */
+.inbox{display:grid;gap:.7rem}
+.msg{
+  background:var(--surface);border:1px solid var(--line);border-left:5px solid var(--line);
+  border-radius:12px;padding:.9rem 1rem;display:flex;align-items:center;
+  justify-content:space-between;gap:.85rem;
+}
+.msg > div{min-width:0;flex:1}
+.msg.new{border-left-color:var(--accent)}
+.msg b{display:block;margin-bottom:.15rem}
+
+/* AI Tutor Player */
+.tutor{
+  display:flex;gap:.85rem;align-items:center;flex-wrap:wrap;
+  background:var(--surface);border:1px solid var(--line);border-radius:16px;
+  padding:1rem;margin:1rem 0;
+}
+.av{
+  width:48px;height:48px;border-radius:50%;flex-shrink:0;
+  background:linear-gradient(135deg,#ff5577,#875bff 70%,#13a6a6);
+  display:grid;place-items:center;font-size:1.4rem;
+}
+.wave{display:flex;gap:3px;align-items:center;height:22px}
+.wave i{width:4px;height:6px;background:var(--teal);border-radius:2px}
+.speaking .wave i{animation:w .8s ease-in-out infinite}
+.speaking .wave i:nth-child(2){animation-delay:.15s}
+.speaking .wave i:nth-child(3){animation-delay:.3s}
+.speaking .wave i:nth-child(4){animation-delay:.45s}
+@keyframes w{50%{height:22px}}
+
+.detail p{max-width:70ch;line-height:1.6}
+.detail ul{padding-left:1.2rem;line-height:1.55}
+.detail li{margin:.4rem 0}
+.detail h3{margin:1.1rem 0 .4rem;font-size:1.15rem}
+.detail h3:first-child{margin-top:0}
+
+/* Quiz Options */
+.opt{
+  display:block;width:100%;text-align:left;margin:.5rem 0;padding:.8rem 1rem;min-height:48px;
+  border:1.5px solid var(--line);border-radius:12px;background:var(--surface);
+  cursor:pointer;line-height:1.4;
+}
+.opt:active{transform:scale(.99)}
+.opt.sel{border-color:var(--accent)}
+.opt.right{border-color:var(--teal);background:rgba(21,154,156,.08);color:var(--teal);font-weight:600}
+.opt.wrong{border-color:#d93025;background:rgba(217,48,37,.08);color:#d93025}
+
+.actions{display:flex;gap:.6rem;flex-wrap:wrap;margin-top:1.1rem}
+section+section{margin-top:1.75rem}
+
+/* Toast Notification */
+#toast{
+  position:fixed;left:50%;bottom:calc(1.5rem + var(--safe-bot));transform:translateX(-50%);
+  background:var(--ink);color:var(--bg);padding:.75rem 1.2rem;border-radius:12px;
+  z-index:30;max-width:92vw;width:max-content;text-align:center;font-size:.92rem;font-weight:500;
+  box-shadow:0 8px 24px rgba(0,0,0,.22);
+}
+
+/* Mobile-First Phone Optimizations (<= 768px) */
+@media(max-width:768px){
+  .auth{grid-template-columns:1fr;grid-template-rows:auto 1fr}
+  .auth-art{padding:1.25rem 1.25rem 1.4rem;gap:.6rem}
+  .auth-art h1{font-size:1.65rem;max-width:none}
+  .auth-art p{font-size:.9rem;margin-top:.35rem}
+  .stub{display:none}
+  .auth-form{align-items:flex-start;padding:1.25rem 1.1rem 2.5rem}
+  .auth-card h2{font-size:1.55rem}
+  .two{grid-template-columns:1fr}
+
+  /* Fixed Bottom Thumb-Friendly Tab Bar on Phones */
+  nav.tabs{
+    position:fixed;bottom:0;left:0;right:0;z-index:20;
+    background:var(--surface);border-top:1px solid var(--line);
+    padding:.35rem .25rem calc(.35rem + var(--safe-bot));
+    justify-content:space-around;gap:0;overflow:visible;
+    box-shadow:0 -4px 16px rgba(0,0,0,.06);
+  }
+  nav.tabs button{
+    flex:1;flex-direction:column;gap:.18rem;padding:.35rem .2rem;
+    border-radius:10px;font-size:.72rem;min-height:50px;
+  }
+  nav.tabs button .ico{font-size:1.2rem}
+  nav.tabs button[aria-selected="true"]{
+    background:transparent;color:var(--accent);font-weight:700;
+  }
+  nav.tabs button[aria-selected="true"]::after{
+    content:'';width:20px;height:3px;border-radius:99px;background:var(--accent);margin-top:1px;
+  }
+  .n{
+    position:absolute;top:2px;right:calc(50% - 18px);
+    padding:.05rem .38rem;font-size:.66rem;
+  }
+
+  /* Ensure main content & toast clear the bottom navigation bar */
+  main{padding-bottom:calc(var(--nav-h) + 2rem + var(--safe-bot))}
+  #toast{bottom:calc(var(--nav-h) + .9rem + var(--safe-bot))}
+
+  /* Full-width 3-button audio controls on narrow phones */
+  .tutor .actions{
+    width:100%;margin:.25rem 0 0 0;
+    display:grid;grid-template-columns:repeat(3,1fr);gap:.5rem;
+  }
+  .tutor .actions .btn{width:100%;padding:.55rem .4rem;font-size:.85rem}
+}
+
+@media(prefers-reduced-motion:reduce){
+  *{transition:none!important;animation:none!important}
+  .marquee-text{padding-left:0}
+}
+.note .wave{display:none;margin:.45rem 0}.note.speaking .wave{display:flex}
+</style>
+</head>
+<body>
+
+<!-- AUTH VIEW -->
+<div id="auth" class="auth">
+  <div class="auth-art">
+    <div class="logo" style="font-size:1.5rem">LearnPilot</div>
+    <div>
+      <h1>Study smarter, not longer.</h1>
+      <p>Pick your course, follow a clear syllabus, and let your AI tutor read every topic aloud on your phone.</p>
+    </div>
+    <div class="stub"><b>Your AI tutor is ready</b><span>Listens, explains, quizzes and tracks your progress.</span></div>
+  </div>
+  <div class="auth-form">
+    <div class="auth-card">
+      <h2 id="aTitle">Welcome back</h2>
+      <p class="sub" id="aSub">Log in to continue learning.</p>
+      <label for="email">Email</label>
+      <input id="email" type="email" inputmode="email" autocomplete="email" placeholder="you@college.edu">
+      <label for="password">Password</label>
+      <input id="password" type="password" autocomplete="current-password" placeholder="At least 6 characters">
+      <div id="confWrap" class="hidden">
+        <label for="pass2">Confirm password</label>
+        <input id="pass2" type="password" autocomplete="new-password" placeholder="Re-enter password">
+        <div class="two" style="margin-top:.3rem">
+          <div><label for="name">Full name</label><input id="name" autocomplete="name" placeholder="Your name"></div>
+          <div><label for="phone">Mobile</label><input id="phone" type="tel" inputmode="numeric" maxlength="10" placeholder="10-digit"></div>
+          <div style="grid-column:1 / -1"><label for="college">College name</label><input id="college" placeholder="University / College"></div>
+          <div>
+            <label for="gender">Gender</label>
+            <select id="gender">
+              <option value="">Select</option>
+              <option>Female</option>
+              <option>Male</option>
+              <option>Non-binary</option>
+              <option>Prefer not to say</option>
+            </select>
+          </div>
+          <div><label for="age">Age</label><input id="age" type="number" inputmode="numeric" min="15" max="60" placeholder="20"></div>
+        </div>
+      </div>
+      <div class="err" id="aErr" role="alert"></div>
+      <button class="btn" id="aGo">Log in</button>
+      <p class="switch"><span id="aSw">New here?</span> <button class="link-btn" id="aToggle" type="button">Create an account</button></p>
+    </div>
+  </div>
+</div>
+
+<!-- ONBOARDING VIEW -->
+<div id="onb" class="onb hidden">
+  <div class="card">
+    <div class="body">
+      <div class="logo">LearnPilot</div>
+      <h2 style="font-size:1.65rem;margin-top:.6rem">Choose your course</h2>
+      <p class="sub">Select the syllabus you want to study.</p>
+      <label for="f_course">Course</label>
+      <select id="f_course"></select>
+      <div class="err" id="oErr" role="alert"></div>
+      <button class="btn wide" id="oGo">Start learning</button>
+    </div>
+  </div>
+</div>
+
+<!-- MAIN APP VIEW -->
+<div id="app" class="hidden">
+  <header class="top">
+    <div class="logo">LearnPilot</div>
+    <div class="who">
+      <span id="who"></span>
+      <button class="btn ghost sm" id="out">Log out</button>
+    </div>
+  </header>
+  <div class="top-banner"><span class="marquee-text" id="mq"></span></div>
+  <nav class="tabs" role="tablist" id="tabs"></nav>
+  <main id="view"></main>
+</div>
+
+<div id="toast" class="hidden" role="status"></div>
+
+<script>
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const S=(()=>{try{localStorage.setItem('_t','1');localStorage.removeItem('_t');return localStorage}catch(e){const m={};return{getItem:k=>m[k]??null,setItem:(k,v)=>{m[k]=v}}}})();
+let db;try{db=JSON.parse(S.getItem('lp1'))||{users:[]}}catch(e){db={users:[]}}
+const save=()=>{try{S.setItem('lp1',JSON.stringify(db))}catch(e){}syncSrv()};
+let me=null,tab='dash',topicIdx=null,mode='login';
+const enc=p=>btoa(unescape(encodeURIComponent(p)));
+function toast(t){const e=$('#toast');e.textContent=t;e.classList.remove('hidden');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.add('hidden'),2800)}
+
+/* Course catalogue: stream -> course -> topics "Title|Explanation" */
+const CAT={
+"Engineering & Technology":{
+"Computer Science":"Data Structures|Arrays, linked lists, stacks, queues, trees and graphs are ways to organise data so programs can store and search it efficiently.;Algorithms|Step-by-step procedures for solving problems, judged by correctness and by how time and memory grow with input size.;Operating Systems|Software that manages the processor, memory, files and devices, and lets many programs run at the same time.;Database Management|Designing tables, writing SQL queries and keeping data consistent with transactions and normalisation.;Computer Networks|How devices exchange data using layered protocols such as TCP/IP, DNS and HTTP.",
+"Information Technology":"Web Technologies|HTML, CSS and JavaScript build the pages users see, while servers and APIs deliver the data behind them.;Cloud Computing|Renting computing, storage and services over the internet instead of owning hardware.;Cyber Security|Protecting systems from attacks using encryption, authentication, firewalls and safe coding habits.;Software Engineering|Planning, building, testing and maintaining software with models like Agile and tools like version control.;Artificial Intelligence|Systems that learn patterns from data to make predictions, classify inputs or generate content.",
+"Electronics & Communication":"Analog Circuits|Diodes, transistors and amplifiers that process continuously varying signals.;Digital Electronics|Logic gates, flip-flops and counters that build the hardware behind every computer.;Signals & Systems|Describing signals in time and frequency, and how systems transform them using Fourier and Laplace tools.;Communication Systems|Modulation, noise and channels used to send information over radio, cable and fibre.;Microcontrollers|Small programmable chips that read sensors and control devices in embedded products.",
+"Electrical Engineering":"Circuit Theory|Ohm’s law, Kirchhoff’s laws and network theorems for analysing electrical circuits.;Electrical Machines|Transformers, motors and generators that convert between electrical and mechanical energy.;Power Systems|Generation, transmission and distribution of electricity, including faults and protection.;Control Systems|Using feedback to keep a system stable and accurate, from thermostats to robots.;Renewable Energy|Solar, wind and storage technologies, and how they connect to the grid.",
+"Mechanical Engineering":"Engineering Mechanics|Forces, moments and equilibrium that explain how structures and machines stay in balance.;Thermodynamics|Energy, heat and work, and the laws that limit engines and refrigerators.;Fluid Mechanics|Behaviour of liquids and gases at rest and in motion, including pressure and flow.;Machine Design|Selecting shapes, materials and sizes so machine parts are safe and economical.;Manufacturing Processes|Casting, machining, welding and 3D printing used to turn raw material into parts.",
+"Civil Engineering":"Structural Analysis|Finding the forces and deflections in beams, frames and trusses.;Concrete Technology|Mix design, strength and curing of the world’s most used building material.;Soil Mechanics|How soil carries load and water, which decides the design of foundations.;Surveying|Measuring land with levels and total stations to set out roads and buildings.;Transportation Engineering|Planning and designing roads, traffic flow and pavements."},
+"Medical & Life Sciences":{
+"MBBS (Medicine)":"Anatomy|The structure of the human body, organised by systems such as skeletal, muscular and nervous.;Physiology|How organs and systems work, from heartbeat to hormone control.;Biochemistry|The chemistry of life: enzymes, metabolism and the molecules in cells.;Pathology|How and why disease develops, and what changes it causes in tissues.;Pharmacology|How drugs act on the body, their uses, doses and side effects.",
+"Pharmacy":"Pharmaceutics|Turning drugs into tablets, syrups and injections that are stable and effective.;Medicinal Chemistry|How a drug’s chemical structure decides its action and safety.;Pharmacognosy|Medicines that come from plants, animals and minerals.;Pharmacology Basics|How medicines work in the body and why doses differ between people.;Hospital Pharmacy|Dispensing, storage and counselling practice in clinical settings.",
+"Nursing":"Fundamentals of Nursing|Core patient care skills: hygiene, vital signs, safety and communication.;Anatomy & Physiology|The body systems every nurse needs to understand before caring for patients.;Medical-Surgical Nursing|Caring for adults before and after surgery or during acute illness.;Community Health|Prevention, vaccination and health education for families and villages.;Maternal & Child Health|Care during pregnancy, birth and the early years of life.",
+"Biotechnology":"Cell Biology|Cell structure, division and communication, the base of all biology.;Genetics|How traits are inherited and how genes are expressed and regulated.;Molecular Biology|DNA replication, transcription and translation, and the tools to study them.;Bioprocess Engineering|Growing microbes and cells in reactors to make useful products at scale.;Bioinformatics|Using software and databases to analyse DNA, protein and other biological data."},
+"Commerce & Management":{
+"B.Com (Commerce)":"Financial Accounting|Recording transactions and preparing the profit and loss account and balance sheet.;Business Law|Contracts, company law and the legal rules a business must follow.;Cost Accounting|Finding the true cost of products to set prices and control spending.;Taxation|Income tax and GST basics, filing and planning.;Auditing|Independent checking of accounts to confirm they are true and fair.",
+"BBA / MBA (Management)":"Principles of Management|Planning, organising, leading and controlling work in an organisation.;Marketing Management|Understanding customers and designing product, price, place and promotion.;Human Resource Management|Hiring, training, rewarding and retaining people.;Financial Management|Raising and using money wisely, including budgeting and investment decisions.;Operations Management|Designing efficient processes, managing inventory and ensuring quality.",
+"Economics":"Microeconomics|How consumers and firms choose, and how markets set prices.;Macroeconomics|National income, inflation, unemployment and government policy.;Statistics for Economics|Collecting and analysing data to test economic ideas.;Indian Economy|Growth, agriculture, industry and reforms in India since independence.;International Trade|Why countries trade, exchange rates and trade policy."},
+"Arts, Law & Social Sciences":{
+"Law (LLB)":"Constitutional Law|The Constitution, fundamental rights and how power is divided in India.;Law of Contracts|When a promise becomes legally binding and what happens when it is broken.;Criminal Law|Offences, punishments and the principles of criminal responsibility.;Law of Torts|Civil wrongs such as negligence and defamation, and compensation for harm.;Legal Research & Writing|Finding cases and statutes and presenting a clear legal argument.",
+"Psychology":"Introduction to Psychology|The science of behaviour and mental processes and its main approaches.;Cognitive Psychology|Attention, memory, language and problem solving.;Developmental Psychology|How people change from childhood through old age.;Abnormal Psychology|Understanding, classifying and treating mental health conditions.;Research Methods|Designing studies, collecting data and interpreting results fairly.",
+"English Literature":"Poetry|Reading verse closely: imagery, rhythm, form and meaning.;Drama|Plays from Shakespeare to modern theatre and how they are staged.;The Novel|How fiction builds characters, plots and voice across periods.;Literary Theory|Lenses such as feminism and postcolonialism for reading texts.;Indian Writing in English|Major authors and themes from Indian writers who write in English.",
+"History":"Ancient India|From the Indus Valley to the Gupta period: society, economy and culture.;Medieval India|Sultanate and Mughal rule, regional kingdoms and cultural exchange.;Modern India|Colonial rule, reform movements and the freedom struggle.;World History|Revolutions, world wars and the making of the modern world.;Historiography|How historians use sources and why interpretations change.",
+"Journalism & Mass Communication":"Reporting & Editing|Finding facts, writing clearly and checking before publishing.;Media Ethics & Law|Accuracy, privacy, defamation and the freedom of the press.;Digital Media|Online news, social platforms and audience analytics.;Public Relations|Managing an organisation’s image and communication with the public.;Film & Video Production|Planning, shooting and editing visual stories."},
+"Science":{
+"Physics":"Classical Mechanics|Motion, force, energy and momentum from Newton to Lagrange.;Electromagnetism|Electric and magnetic fields and Maxwell’s equations.;Thermal Physics|Temperature, heat and statistical ideas behind them.;Quantum Mechanics|The behaviour of atoms and particles using wave functions and probabilities.;Optics|Light as wave and ray: reflection, refraction, interference and lasers.",
+"Mathematics":"Calculus|Limits, derivatives and integrals, the mathematics of change.;Linear Algebra|Vectors, matrices and transformations used across science.;Differential Equations|Equations that link a quantity with rates of change.;Probability & Statistics|Measuring chance and drawing conclusions from data.;Real Analysis|Rigorous proofs about limits, continuity and series.",
+"Chemistry":"Physical Chemistry|Rates of reaction, equilibrium and energy changes.;Organic Chemistry|Carbon compounds, functional groups and reaction mechanisms.;Inorganic Chemistry|The periodic table, bonding and the chemistry of metals.;Analytical Chemistry|Methods such as titration and spectroscopy for measuring substances.;Environmental Chemistry|Pollutants, their reactions and how to monitor and reduce them.",
+"Data Science":"Python for Data|Using Python, NumPy and pandas to load and clean data.;Statistics|Distributions, hypothesis tests and confidence intervals.;Machine Learning|Training models such as regression, trees and neural networks.;Data Visualisation|Choosing charts that show patterns honestly and clearly.;Big Data Tools|Spark and cloud tools for data too large for one computer."},
+"Other Streams":{
+"Architecture":"Architectural Design|Turning needs and site conditions into plans, sections and forms.;Building Materials|Properties and uses of brick, steel, glass and timber.;History of Architecture|Styles from ancient temples to modern movements.;Building Services|Water, electricity, ventilation and fire safety inside buildings.;Urban Planning|Shaping cities with land use, transport and public space.",
+"Agriculture":"Agronomy|Growing field crops with the right soil, water and season.;Soil Science|Soil formation, nutrients and fertility management.;Plant Protection|Controlling pests and diseases with minimal harm.;Horticulture|Fruits, vegetables and flowers: propagation and care.;Agricultural Economics|Farm costs, prices, markets and rural credit.",
+"Education (B.Ed)":"Educational Psychology|How children learn and what motivates them.;Teaching Methods|Planning lessons and using activities that keep classes engaged.;Curriculum Studies|How what is taught is chosen, organised and revised.;Assessment & Evaluation|Tests, projects and feedback that measure learning fairly.;Inclusive Education|Teaching so that every learner, including those with special needs, can take part."}};
+const COURSES={};Object.values(CAT).forEach(g=>Object.assign(COURSES,g));
+const topicsOf=c=>COURSES[c].split(';').map(x=>{const[a,b]=x.split('|');return{t:a,d:b}});
+
+/* Mobile-safe AI Tutor (Chunked SpeechSynthesis so Android/iOS browsers never cut off) */
+const TTS=('speechSynthesis' in window)?window.speechSynthesis:null;
+let cachedVoices=[];
+function loadVoices(){if(TTS){cachedVoices=TTS.getVoices()||[]}}
+if(TTS){loadVoices();if(typeof TTS.onvoiceschanged!=='undefined')TTS.onvoiceschanged=loadVoices}
+function getEnVoice(){
+  if(!cachedVoices.length&&TTS)cachedVoices=TTS.getVoices()||[];
+  return cachedVoices.find(v=>/^en[-_]IN/i.test(v.lang))||cachedVoices.find(v=>/^en/i.test(v.lang))||null;
+}
+function speak(text,box){
+  if(!TTS){toast('Voice is unavailable in this viewer. Open in Chrome or Safari.');return}
+  stopSpeak();
+  const my=++rtok;
+  const chunks=text.match(/[^.!?]+[.!?]*/g)||[text];
+  let idx=0;
+  box&&box.classList.add('speaking');
+  const next=()=>{
+    if(my!==rtok)return;
+    if(idx>=chunks.length){box&&box.classList.remove('speaking');return}
+    const u=new SpeechSynthesisUtterance(chunks[idx].trim());
+    u.lang='en-US';u.rate=me.rate||1;
+    const v=getEnVoice();if(v)u.voice=v;
+    u.onend=()=>{if(my===rtok){idx++;next()}};
+    u.onerror=()=>{box&&box.classList.remove('speaking')};
+    TTS.speak(u);
+  };
+  next();
+}
+const stopSpeak=()=>{rtok++;if(TTS){try{TTS.cancel()}catch(e){}}document.querySelectorAll('.speaking').forEach(e=>e.classList.remove('speaking'))};
+
+/* Inbox */
+function notify(key,title,text){if(me.inbox.some(m=>m.k===key))return;me.inbox.unshift({k:key,title,text,time:new Date().toLocaleDateString('en-IN',{day:'numeric',month:'short'}),read:false});save()}
+const pct=()=>Math.round(Object.keys(me.done).length/topicsOf(me.course).length*100);
+function checkNotes(){
+  const p=pct(),n=Object.keys(me.done).length;
+  if(n>=2)notify('quiz','Ready for a quiz? 📝','You have finished '+n+' topics. Test yourself in the Quiz tab.');
+  if(p>=50)notify('p50','You’ve completed 50% of the syllabus 🎉','Halfway there in '+me.course+'. Keep going!');
+  if(p>=75)notify('p75','75% done – final stretch','Only a few topics remain before you finish '+me.course+'.');
+  if(p===100)notify('p100','Course complete! 🏆','You have studied every topic in '+me.course+'. Take the quiz to confirm your mastery.');
+}
+
+/* Auth */
+function setMode(m){
+  mode=m;const l=m==='login';
+  $('#aTitle').textContent=l?'Welcome back':'Create your account';
+  $('#aSub').textContent=l?'Log in to continue learning.':'Sign up to build your study plan.';
+  $('#confWrap').classList.toggle('hidden',l);
+  $('#aGo').textContent=l?'Log in':'Sign up';
+  $('#aSw').textContent=l?'New here?':'Already registered?';
+  $('#aToggle').textContent=l?'Create an account':'Log in';
+  $('#aErr').textContent='';
+}
+$('#aToggle').onclick=()=>setMode(mode==='login'?'signup':'login');
+
+$('#aGo').onclick=async()=>{
+  const e=$('#email').value.trim().toLowerCase();
+  const p=$('#password').value;
+  const err=$('#aErr');
+  if(!/^\S+@\S+\.\S+$/.test(e))return err.textContent='Enter a valid email address.';
+  if(p.length<6)return err.textContent='Password must be at least 6 characters.';
+  if(mode==='signup'){
+    if(p!==$('#pass2').value)return err.textContent='Passwords do not match.';
+    const payload={
+      email:e,pass:p,
+      name:$('#name').value,
+      phone:$('#phone').value,
+      college:$('#college').value,
+      gender:$('#gender').value,
+      age:$('#age').value
+    };
+    if(!payload.name||payload.name.trim().length<2)return err.textContent='Enter your full name.';
+    if(!/^[6-9]\d{9}$/.test(payload.phone.trim()))return err.textContent='Enter a valid 10-digit mobile number.';
+    if(!payload.college||payload.college.trim().length<2)return err.textContent='Enter your college name.';
+    if(SRV){
+      try{
+        const response=await fetch('/api/signup',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
+        const result=await response.json();
+        if(response.ok){
+          toast('Signup successful!');TOKEN=result.token;
+          me=Object.assign({course:null,done:{},inbox:[],best:0,rate:1,notes:[],tq:{}},result.user);
+          route();
+        }else{err.textContent=result.error}
+      }catch(x){err.textContent='Server error.'}
+      return;
+    }
+    let u=db.users.find(x=>x.email===e);
+    if(u)return err.textContent='An account with this email already exists. Log in instead.';
+    u={
+      email:e,pass:enc(p),
+      profile:{name:payload.name.trim(),phone:payload.phone.trim(),college:payload.college.trim(),gender:payload.gender,age:payload.age},
+      course:null,done:{},inbox:[],best:0,rate:1,notes:[],tq:{}
+    };
+    db.users.push(u);save();me=u;toast('Signup successful!');route();
+  }else{
+    if(SRV){
+      try{
+        const r=await api('/api/login','POST',{email:e,pass:p});
+        TOKEN=r.token;me=Object.assign({course:null,done:{},inbox:[],best:0,rate:1,notes:[],tq:{}},r.user);route();
+      }catch(x){err.textContent=x.message}
+      return;
+    }
+    let u=db.users.find(x=>x.email===e);
+    if(!u||u.pass!==enc(p))return err.textContent='Email or password is incorrect.';
+    me=u;route();
+  }
+};
+$('#out').onclick=()=>{stopSpeak();TOKEN=null;me=null;$('#password').value='';route()};
+
+/* Onboarding */
+$('#f_course').innerHTML='<option value="">Select your course</option>'+Object.entries(CAT).map(([g,c])=>`<optgroup label="${g}">${Object.keys(c).map(k=>`<option>${k}</option>`).join('')}</optgroup>`).join('');
+$('#oGo').onclick=()=>{
+  const c=$('#f_course').value,err=$('#oErr');
+  if(!c)return err.textContent='Choose the course you want to study.';
+  err.textContent='';me.course=c;me.done={};
+  const firstName=me.profile&&me.profile.name?me.profile.name.split(' ')[0]:'Student';
+  notify('welcome','Welcome to LearnPilot, '+firstName+'! 👋','Your '+c+' syllabus is ready. Updates will be sent to '+me.email+'.');
+  notify('tutor','Meet your AI tutor 🎧','Open any topic and press “Listen” to hear it explained in English.');
+  save();route();
+};
+
+/* Server sync (auto-skips on file:// when opened locally on phone) */
+let SRV=false,TOKEN=null,syncT=null,rtok=0;
+async function api(p,m,b){const r=await fetch(p,{method:m||'GET',headers:{'Content-Type':'application/json',...(TOKEN?{Authorization:'Bearer '+TOKEN}:{})},body:b?JSON.stringify(b):undefined});const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||'Request failed');return j}
+async function detectSrv(){
+  if(location.protocol==='file:'){SRV=false;return}
+  try{const r=await fetch('/api/health',{signal:AbortSignal.timeout(2000)});const j=await r.json();SRV=j.db==='mongodb'}catch(e){SRV=false}
+}
+function syncSrv(){if(!SRV||!TOKEN||!me)return;clearTimeout(syncT);syncT=setTimeout(()=>{
+  const T=me.course?topicsOf(me.course):[];const names=T.filter((t,i)=>me.done[i]).map(t=>t.t);
+  const {profile,course,done,inbox,best,rate,notes,tq,aq}=me;
+  api('/api/user','PUT',{profile,course,done,inbox,best,rate,notes,tq,aq,progress:{percent:T.length?Math.round(names.length/T.length*100):0,completed:names,total:T.length}}).catch(()=>toast('Could not sync with the database.'))},400)}
+async function askAI(){return null}
+
+function clozeQs(ns,n){
+  const txt=ns.map(x=>x.digest).join('\n');
+  let words=[...new Set((txt.match(/[A-Za-z][A-Za-z-]{5,}/g)||[]).map(w=>w.toLowerCase()).filter(w=>!STOP.has(w)))];
+  if(words.length<4)words=[...new Set((txt.match(/[A-Za-z][A-Za-z-]{3,}/g)||[]).map(w=>w.toLowerCase()).filter(w=>!STOP.has(w)))];
+  const sents=txt.split(/[.!?\n]+/).map(s=>s.trim()).filter(s=>s.length>=25&&s.length<=240).sort(()=>Math.random()-.5);
+  const out=[];
+  for(const st of sents){
+    if(out.length>=n)break;
+    const ws=(st.match(/[A-Za-z][A-Za-z-]{3,}/g)||[]).filter(w=>!STOP.has(w.toLowerCase())).sort((a,b)=>b.length-a.length);
+    if(!ws.length)continue;
+    const a=ws[0],o=words.filter(w=>w!==a.toLowerCase()).sort(()=>Math.random()-.5).slice(0,3);
+    if(o.length<3)continue;
+    out.push({q:'Fill in the blank from your notes: '+st.replace(a,'_____'),a:a.toLowerCase(),o:[a.toLowerCase(),...o].sort(()=>Math.random()-.5)});
+  }
+  return out.length?out:null;
+}
+
+/* Built-in offline summariser */
+let PASTE='';
+const STOP=new Set('the a an and or but if then of to in on at by for with from as is are was were be been being this that these those it its into than which who whom what when where why how can could should would may might will shall do does did have has had not no yes so such also very more most other some any each both either about over under again further once only own same too just there their they them he she his her we our you your me my'.split(' '));
+function localSummary(text,name){
+  const clean=text.replace(/\s+/g,' ').trim();
+  const sents=(clean.match(/[^.!?]{25,400}[.!?]/g)||[clean.slice(0,500)]).map(x=>x.trim());
+  const words=x=>(x.toLowerCase().match(/[a-z][a-z-]{2,}/g)||[]).filter(w=>!STOP.has(w));
+  const freq={};words(clean).forEach(w=>freq[w]=(freq[w]||0)+1);
+  const sc=sents.map((x,i)=>{const w=words(x);return{i,x,s:w.reduce((a,b)=>a+freq[b],0)/Math.sqrt(w.length||1)+(i<3?2:0)}});
+  const pick=sc.sort((a,b)=>b.s-a.s).slice(0,Math.min(7,Math.max(3,Math.ceil(sents.length/4)))).sort((a,b)=>a.i-b.i).map(o=>o.x);
+  const top=Object.entries(freq).sort((a,b)=>b[1]-a[1]).slice(0,5).map(e=>e[0]);
+  return{title:name||(top[0]?top[0][0].toUpperCase()+top[0].slice(1)+' notes':'My notes'),summary:pick.join(' ')+(top.length?' Key terms in these notes: '+top.join(', ')+'.':''),digest:clean.slice(0,8000)};
+}
+
+/* Notes: paste, summarise, read aloud */
+let busy=false,reader={id:0,ch:[],i:0};
+const setStat=t=>{const e=document.getElementById('nstat');if(e)e.textContent=t};
+function advPrompt(){
+  if(!me.notes.length)return `<div class="card" style="margin-bottom:1rem"><div class="body"><b>Advanced quiz</b><p class="meta">Add your notes to unlock advanced quizzes based on them.</p><div class="actions"><button class="btn sm" id="goNotes">Add notes</button></div></div></div>`;
+  if(me.notes.some(n=>n.pending))return `<div class="card" style="margin-bottom:1rem"><div class="body"><b>Want an advanced quiz on your notes?</b><p class="meta">Questions will be based strictly on your notes.</p><div class="actions"><button class="btn sm" id="advSure">Sure</button><button class="btn ghost sm" id="advLater">Not right now</button></div></div></div>`;
+  return `<div class="card" style="margin-bottom:1rem"><div class="body"><b>Advanced quiz on your notes</b><p class="meta">${me.aq!=null?'Best score '+me.aq+'%':'Test yourself on everything in your notes.'}</p><div class="actions"><button class="btn sm" id="advStart">Start advanced quiz</button></div></div></div>`;
+}
+function notesV(){
+  return `<section><h2>My Notes</h2><p class="hint">Paste your notes. Your AI tutor summarises them and reads the summary aloud.</p>
+  <div class="card" style="margin-bottom:1rem"><div class="body"><h3>Add notes</h3>
+  <label for="pasteTxt">Paste your notes (works offline)</label><textarea id="pasteTxt" rows="4" placeholder="Paste lecture text or study notes here...">${esc(PASTE)}</textarea><div class="actions"><button class="btn" id="sumTxt" ${busy?'disabled':''}>Summarise notes</button></div><p class="meta" id="nstat" role="status"></p></div></div>
+  ${me.notes.length?advPrompt():''}
+  ${me.notes.map(n=>`<div class="card note" id="nb${n.id}" style="margin-bottom:1rem"><div class="body"><h3>${esc(n.title)}</h3><span class="meta">${esc(n.date)}</span><p>${esc(n.summary)}</p>
+  <div class="wave"><i></i><i></i><i></i><i></i></div>
+  <div class="actions"><button class="btn sm" data-n="read" data-id="${n.id}">▶ Read</button><button class="btn ghost sm" data-n="stop" data-id="${n.id}">■ Stop</button><button class="btn ghost sm" data-n="resume" data-id="${n.id}">Resume</button><button class="btn ghost sm" data-n="quiz" data-id="${n.id}">Quiz</button><button class="btn ghost sm" data-n="del" data-id="${n.id}">Delete</button></div></div></div>`).join('')}</section>`;
+}
+async function processNotes(){
+  if(busy)return;
+  const text=PASTE.trim();
+  if(!text)return toast('Paste some notes first.');
+  busy=true;render();setStat('Summarising on your phone…');
+  const res=localSummary(text,'');
+  const n={id:Date.now(),title:String(res.title||'My notes').slice(0,80),summary:String(res.summary),digest:String(res.digest||res.summary).slice(0,8000),pages:1,date:new Date().toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'}),pending:true};
+  me.notes.unshift(n);notify('note'+n.id,'Notes summarised 📒','“'+n.title+'” is ready. Want an advanced quiz on your notes?');
+  PASTE='';busy=false;save();render();toast('Notes summarised.');
+}
+function readNote(id){
+  const n=me.notes.find(x=>x.id===id);if(!n)return;
+  if(!TTS)return toast('Voice is unavailable in this viewer. Open in Chrome or Safari.');
+  stopSpeak();reader={id,ch:n.summary.match(/[^.!?]+[.!?]*/g)||[n.summary],i:0};playReader();
+}
+function playReader(){
+  const my=++rtok,box=document.getElementById('nb'+reader.id);box&&box.classList.add('speaking');
+  const go=()=>{if(my!==rtok)return;
+  if(reader.i>=reader.ch.length){box&&box.classList.remove('speaking');reader.i=0;reader.done=true;return}
+  const u=new SpeechSynthesisUtterance(reader.ch[reader.i].trim());u.lang='en-US';u.rate=me.rate||1;
+  const v=getEnVoice();if(v)u.voice=v;
+  u.onend=()=>{if(my===rtok){reader.i++;go()}};
+  u.onerror=()=>{box&&box.classList.remove('speaking')};
+  TTS.speak(u)};
+  reader.done=false;go();
+}
+function stopNote(){rtok++;if(TTS){try{TTS.cancel()}catch(e){}}document.querySelectorAll('.note.speaking').forEach(e=>e.classList.remove('speaking'));toast('Stopped. Press Resume to continue.')}
+function resumeNote(id){if(!reader.ch.length||reader.done||reader.id!==id)return readNote(id);if(TTS){try{TTS.cancel()}catch(e){}}playReader()}
+function bindNotes(){
+  const q=s=>document.querySelector(s);
+  const pt=q('#pasteTxt');if(pt)pt.oninput=()=>{PASTE=pt.value};if(q('#sumTxt'))q('#sumTxt').onclick=processNotes;
+  document.querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>{const id=+b.dataset.id,a=b.dataset.n;
+  if(a==='read')readNote(id);if(a==='stop')stopNote();if(a==='resume')resumeNote(id);if(a==='quiz')startAdv(id);
+  if(a==='del'&&confirm('Delete this note?')){stopSpeak();me.notes=me.notes.filter(n=>n.id!==id);save();render()}});
+  document.querySelectorAll('[data-tq]').forEach(b=>b.onclick=()=>startTQ(+b.dataset.tq));
+  if(q('#advSure'))q('#advSure').onclick=()=>startAdv(null);
+  if(q('#advLater'))q('#advLater').onclick=()=>{me.notes.forEach(n=>n.pending=false);save();toast('You can start it any time from the Quiz tab.');render()};
+  if(q('#advStart'))q('#advStart').onclick=()=>startAdv(null);
+  if(q('#goNotes'))q('#goNotes').onclick=()=>{tab='notes';render();scrollTo(0,0)};
+}
+
+/* Quizzes */
+let Q=null;
+function recordQ(s){if(Q.kind==='t'){me.tq=me.tq||{};me.tq[Q.ti]=Math.max(me.tq[Q.ti]??0,s)}else me.aq=Math.max(me.aq??0,s);save()}
+async function aiQs(p,n,imgs){
+  const r=await askAI(p+'\n\nReturn ONLY JSON like {"questions":[{"q":"question","o":["A","B","C","D"],"a":"the exact text of the correct option"}]} with exactly '+n+' questions.',imgs);
+  const a=(r&&r.questions||[]).filter(x=>x&&x.q&&Array.isArray(x.o)&&x.o.length>=3&&x.o.includes(x.a));
+  return a.length?a.map(x=>({q:x.q,a:x.a,o:x.o.slice().sort(()=>Math.random()-.5)})):null;
+}
+function localQs(i){
+  const T=topicsOf(me.course),t=T[i],sh=a=>a.slice().sort(()=>Math.random()-.5),o=sh(T.filter((x,j)=>j!==i)),cut=s=>s.length>110?s.slice(0,107)+'…':s;
+  return[{q:'Which description best matches “'+t.t+'”?',a:cut(t.d),o:sh([cut(t.d),...o.slice(0,3).map(x=>cut(x.d))])},{q:'“'+cut(t.d)+'” Which topic is this?',a:t.t,o:sh([t.t,...o.slice(0,3).map(x=>x.t)])}];
+}
+async function startTQ(i){
+  const t=topicsOf(me.course)[i];toast('Preparing your quiz…');
+  let qs=await aiQs('Write 4 multiple-choice questions that test a college student on the topic "'+t.t+'" from the course "'+me.course+'". Topic summary: '+t.d,4).catch(()=>null);
+  Q={course:me.course,kind:'t',ti:i,title:'Quiz: '+t.t,i:0,score:0,sel:null,qs:qs||localQs(i)};render();scrollTo(0,0);
+}
+async function startAdv(id){
+  const ns=me.notes.filter(n=>!id||n.id===id);if(!ns.length)return toast('Add notes first.');
+  toast('Creating quiz from your notes…');
+  const src=ns.map(n=>'NOTES "'+n.title+'":\n'+n.digest).join('\n\n').slice(0,14000);
+  let qs=await aiQs('You are a strict examiner. Using ONLY the facts in the student notes below, and no outside knowledge, write 8 advanced multiple-choice questions testing understanding, application and reasoning. Distractors must be plausible and related to the notes.\n\n'+src,8).catch(()=>null);
+  if(!qs)qs=clozeQs(ns,6);
+  if(!qs)return toast('Could not create the quiz. Add a bit more text to your notes.');
+  ns.forEach(n=>n.pending=false);save();Q={course:me.course,kind:'a',title:'Advanced quiz on your notes',i:0,score:0,sel:null,qs};tab='quiz';render();scrollTo(0,0);
+}
+function quizV(v){
+  if(Q&&Q.course!==me.course)Q=null;
+  if(Q&&Q.i>=Q.qs.length){
+    const s=Math.round(Q.score/Q.qs.length*100);
+    v.innerHTML=`<section><h2>Quiz result</h2><div class="card"><div class="body"><div class="big">${s}%</div><p>You answered ${Q.score} of ${Q.qs.length} correctly. ${s>=80?'Excellent work!':'Review the material and try again.'}</p><div class="actions"><button class="btn" id="retry">Back to quizzes</button></div></div></div></section>`;return;
+  }
+  if(Q){
+    const q=Q.qs[Q.i];
+    v.innerHTML=`<section><h2>${esc(Q.title)}</h2><p class="hint">Question ${Q.i+1} of ${Q.qs.length}</p><div class="card"><div class="body"><p><b>${esc(q.q)}</b></p>
+    ${q.o.map(o=>`<button class="opt ${Q.sel?(o===q.a?'right':o===Q.sel?'wrong':''):''}" data-o="${esc(o)}">${esc(o)}</button>`).join('')}
+    <div class="actions">${Q.sel?`<button class="btn" id="nextQ">${Q.i+1===Q.qs.length?'See result':'Next question'}</button>`:''}<button class="btn ghost" id="retry">Exit quiz</button></div></div></div></section>`;return;
+  }
+  const T=topicsOf(me.course);me.tq=me.tq||{};
+  v.innerHTML=`<section><h2>Quiz</h2><p class="hint">Finish a topic to unlock its quiz.</p>${advPrompt()}<div class="inbox">${T.map((t,i)=>{const d=!!me.done[i],b=me.tq[i];return `<div class="msg"><div><b>${esc(t.t)}</b><span class="meta">${d?(b!=null?'Best score '+b+'%':'Quiz ready'):'Complete topic to unlock'}</span></div>${d?`<button class="btn sm" data-tq="${i}">${b!=null?'Retake':'Start'}</button>`:'<span class="chip">Locked</span>'}</div>`}).join('')}</div></section>`;
+}
+
+/* Views & Mobile Bottom Tabs */
+const TABS=[
+  ['dash','🏠','Home'],
+  ['inbox','🔔','Inbox'],
+  ['quiz','📝','Quiz'],
+  ['notes','📒','Notes'],
+  ['settings','⚙️','Settings']
+];
+function drawTabs(){
+  const un=me.inbox.filter(m=>!m.read).length;
+  $('#tabs').innerHTML=TABS.map(([k,ico,l])=>`<button role="tab" data-t="${k}" aria-selected="${tab===k}"><span class="ico" aria-hidden="true">${ico}</span><span>${l}</span>${k==='inbox'&&un?`<span class="n">${un}</span>`:''}</button>`).join('');
+  $('#tabs').querySelectorAll('button').forEach(b=>b.onclick=()=>{stopSpeak();tab=b.dataset.t;topicIdx=null;render();scrollTo(0,0)});
+}
+function render(){
+  checkNotes();drawTabs();const v=$('#view');
+  $('#mq').textContent='📚 Studying '+me.course+' — finish one topic a day to stay on track. Take a quiz after every two topics!';
+  if(tab==='dash')v.innerHTML=topicIdx===null?dash():detail();
+  if(tab==='inbox')v.innerHTML=inboxV();
+  if(tab==='quiz')quizV(v);
+  if(tab==='notes')v.innerHTML=notesV();
+  if(tab==='settings')v.innerHTML=settingsV();
+  bind();
+}
+function dash(){
+  const T=topicsOf(me.course),n=Object.keys(me.done).length,p=pct();
+  return `<section><h2>Hello, ${esc(me.profile.name.split(' ')[0])}</h2><p class="hint">${esc(me.profile.college)} · ${esc(me.course)}</p>
+  <div class="grid">
+    <div class="card"><div class="band">${esc(me.course)}</div><div class="body"><span class="meta">Syllabus progress</span><div class="big">${p}%</div><div class="bar"><i style="width:${p}%"></i></div><span class="meta">${n} of ${T.length} topics completed</span></div></div>
+    <div class="card"><div class="body"><span class="meta">Best quiz score</span><div class="big">${me.best}%</div><span class="meta">Take a quiz from the Quiz tab</span></div></div>
+    <div class="card"><div class="body"><span class="meta">Next topic</span><div class="big" style="font-size:1.3rem">${esc((T.find((t,i)=>!me.done[i])||{t:'All done 🎉'}).t)}</div><span class="meta">Updates go to ${esc(me.email)}</span></div></div>
+  </div></section>
+  <section><h2>Topics in your syllabus</h2><p class="hint">Tap a topic to read details and hear your AI tutor explain it.</p>
+  <ul class="topics">${T.map((t,i)=>`<li tabindex="0" data-i="${i}"><span class="num">${i+1}</span><span class="t"><b>${esc(t.t)}</b><span class="meta">${esc(t.d)}</span></span><span class="chip ${me.done[i]?'ok':''}">${me.done[i]?'Done':'Start'}</span></li>`).join('')}</ul></section>`;
+}
+function detail(){
+  const t=topicsOf(me.course)[topicIdx];
+  return `<section class="detail"><button class="btn ghost sm" id="back">← All topics</button>
+  <h2 style="margin-top:1rem">${esc(t.t)}</h2><p class="hint">${esc(me.course)} · Topic ${topicIdx+1}</p>
+  <div class="tutor" id="tutor">
+    <div class="av">🎓</div>
+    <div style="flex:1;min-width:140px"><b>AI Tutor</b><div class="meta">English voice at ${me.rate}× speed</div></div>
+    <div class="wave"><i></i><i></i><i></i><i></i></div>
+    <div class="actions"><button class="btn sm" id="listen">▶ Listen</button><button class="btn ghost sm" id="pause">Pause</button><button class="btn ghost sm" id="stop">Stop</button></div>
+  </div>
+  <div class="card"><div class="body"><h3>Overview</h3><p>${esc(t.d)}</p>
+  <h3>Key points to remember</h3><ul><li>Start with the core definition of ${esc(t.t)} and say it in your own words.</li><li>Link it to the other topics in ${esc(me.course)} to see the bigger picture.</li><li>Solve or write two examples without looking at notes.</li><li>Revisit it after one day, then after one week.</li></ul>
+  <h3>Self-check</h3><p>Can you explain ${esc(t.t)} in two sentences to a classmate? If yes, mark it complete.</p>
+  <div class="actions"><button class="btn" style="width:100%" id="done">${me.done[topicIdx]?'Marked complete ✓':'Mark as completed'}</button></div></div></div></section>`;
+}
+function inboxV(){
+  return `<section><h2>Inbox</h2><p class="hint">Study reminders and progress updates.</p><div class="actions" style="margin:0 0 1rem"><button class="btn ghost sm" id="readAll">Mark all as read</button></div>
+  <div class="inbox">${me.inbox.map(m=>`<div class="msg ${m.read?'':'new'}"><div><b>${esc(m.title)}</b><span class="meta">${esc(m.text)}</span></div><span class="meta" style="flex-shrink:0">${esc(m.time)}</span></div>`).join('')||'<p class="meta">No messages yet.</p>'}</div></section>`;
+}
+function settingsV(){
+  const p=me.profile;
+  return `<section><h2>Settings</h2><p class="hint">Manage your account, course and tutor voice.</p><div class="grid">
+  <div class="card"><div class="body"><h3>Profile</h3><label for="s_name">Name</label><input id="s_name" value="${esc(p.name||'')}"><label for="s_mobile">Mobile number</label><input id="s_mobile" type="tel" inputmode="numeric" maxlength="10" value="${esc(p.phone||'')}"><div class="actions"><button class="btn" id="chProf">Save profile</button></div></div></div>
+  <div class="card"><div class="body"><h3>Course</h3><label for="s_course">Switch course</label><select id="s_course">${Object.keys(COURSES).map(c=>`<option ${c===me.course?'selected':''}>${c}</option>`).join('')}</select><p class="meta" style="margin-top:.5rem">Switching starts progress from zero.</p><div class="actions"><button class="btn" id="chCourse">Change course</button></div></div></div>
+  <div class="card"><div class="body"><h3>Tutor &amp; appearance</h3><label for="s_rate">Voice speed</label><select id="s_rate">${[.75,1,1.25,1.5].map(r=>`<option ${r===me.rate?'selected':''} value="${r}">${r}×</option>`).join('')}</select><label for="s_theme">Theme</label><select id="s_theme"><option value="">Match phone</option><option value="light">Light</option><option value="dark">Dark</option></select></div></div>
+  <div class="card"><div class="body"><h3>Change password</h3><label for="s_old">Current password</label><input id="s_old" type="password"><label for="s_new">New password</label><input id="s_new" type="password"><div class="err" id="sErr"></div><div class="actions"><button class="btn" id="chPass">Update password</button></div></div></div>
+  <div class="card"><div class="body"><h3>Data &amp; Backup</h3><p class="meta">Storage: ${SRV?'MongoDB database (connected)':'saved locally on this phone'}.</p><div class="actions"><button class="btn ghost sm" id="exportData">Export backup</button><button class="btn ghost sm" id="reset">Reset progress</button><button class="btn ghost sm" id="del">Delete account</button></div></div></div>
+  </div></section>`;
+}
+function bind(){
+  const g=id=>document.getElementById(id);
+  document.querySelectorAll('.topics li').forEach(li=>{const o=()=>{topicIdx=+li.dataset.i;render();scrollTo(0,0)};li.onclick=o;li.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();o()}}});
+  if(g('back'))g('back').onclick=()=>{stopSpeak();topicIdx=null;render();scrollTo(0,0)};
+  if(g('listen')){const t=topicsOf(me.course)[topicIdx];
+    g('listen').onclick=()=>speak(t.t+'. '+t.d+' Key points: define it in your own words, connect it to the other topics in '+me.course+', practise two examples, and review it after one day and one week.',g('tutor'));
+    g('pause').onclick=()=>{if(!TTS)return;TTS.speaking&&(TTS.paused?TTS.resume():TTS.pause())};
+    g('stop').onclick=stopSpeak;
+    g('done').onclick=()=>{me.done[topicIdx]=true;notify('tq'+topicIdx,'Quiz unlocked 📝','Your quiz for “'+topicsOf(me.course)[topicIdx].t+'” is ready in the Quiz tab.');save();toast('Topic marked as completed.');render()}
+  }
+  if(g('readAll'))g('readAll').onclick=()=>{me.inbox.forEach(m=>m.read=true);save();render()};
+  document.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{if(Q.sel)return;Q.sel=b.dataset.o;if(Q.sel===Q.qs[Q.i].a)Q.score++;render()});
+  if(g('nextQ'))g('nextQ').onclick=()=>{Q.i++;Q.sel=null;if(Q.i>=Q.qs.length){const s=Math.round(Q.score/Q.qs.length*100);me.best=Math.max(me.best,s);recordQ(s);notify('q'+Date.now(),'Quiz finished: '+s+'% 📊',s>=80?'Great score! Move on to your next topic.':'Review the topics you missed and try again.');save()}render();scrollTo(0,0)};
+  if(g('retry'))g('retry').onclick=()=>{Q=null;render()};
+  if(g('chPass'))g('chPass').onclick=()=>{const o=g('s_old').value,n=g('s_new').value,e=g('sErr');
+    if(enc(o)!==me.pass)return e.textContent='Current password is incorrect.';
+    if(n.length<6)return e.textContent='New password must be at least 6 characters.';
+    me.pass=enc(n);if(SRV)api('/api/password','POST',{old:o,pass:n}).catch(x=>toast(x.message));notify('pw'+Date.now(),'Password changed 🔒','Your password was updated. If this wasn’t you, reset it now.');save();toast('Password updated.');render()};
+  if(g('chProf'))g('chProf').onclick=()=>{
+    const m=g('s_mobile').value.trim(),nm=g('s_name').value.trim();
+    if(nm.length<2||!/^[6-9]\d{9}$/.test(m))return toast('Check name and 10-digit mobile.');
+    Object.assign(me.profile,{name:nm,phone:m});
+    save();toast('Profile saved.');drawWho()};
+  if(g('chCourse'))g('chCourse').onclick=()=>{const c=g('s_course').value;if(c===me.course)return toast('This course is already selected.');
+    me.course=c;me.done={};me.best=0;me.tq={};Q=null;notify('c'+Date.now(),'Course changed','You are now studying '+c+'.');save();tab='dash';render();toast('Course changed.');scrollTo(0,0)};
+  if(g('s_rate'))g('s_rate').onchange=e=>{me.rate=+e.target.value;save();toast('Voice speed set to '+me.rate+'×.')};
+  if(g('s_theme')){g('s_theme').value=document.documentElement.dataset.theme||'';g('s_theme').onchange=e=>{e.target.value?document.documentElement.dataset.theme=e.target.value:delete document.documentElement.dataset.theme}}
+  if(g('exportData'))g('exportData').onclick=()=>{
+    const blob=new Blob([JSON.stringify(me,null,2)],{type:'application/json'});
+    const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='LearnPilot_Backup.json';a.click();
+    toast('Progress backup downloaded.');
+  };
+  if(g('reset'))g('reset').onclick=()=>{me.done={};me.best=0;me.tq={};Q=null;me.inbox=me.inbox.filter(m=>m.k==='welcome'||m.k==='tutor');save();toast('Progress reset.');tab='dash';render()};
+  if(g('del'))g('del').onclick=()=>{if(!confirm('Delete your account permanently?'))return;db.users=db.users.filter(u=>u!==me);if(SRV)api('/api/user','DELETE').catch(()=>{});save();me=null;route()};
+  bindNotes();
+  if(tab==='inbox')setTimeout(()=>{if(tab==='inbox'){me.inbox.forEach(m=>m.read=true);save();drawTabs()}},1500);
+}
+const drawWho=()=>{$('#who').textContent=me.profile.name.split(' ')[0]};
+function route(){
+  ['auth','onb','app'].forEach(i=>$('#'+i).classList.add('hidden'));
+  if(!me){$('#auth').classList.remove('hidden');setMode('login');return}
+  if(!me.course){$('#onb').classList.remove('hidden');return}
+  me.notes=me.notes||[];me.tq=me.tq||{};$('#app').classList.remove('hidden');drawWho();tab='dash';topicIdx=null;render();scrollTo(0,0);
+}
+detectSrv();setMode('login');route();
+</script>
+</body>
+</html>
